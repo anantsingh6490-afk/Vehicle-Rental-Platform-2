@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoamFleet — Executive Multi-Vehicle Rental & Fleet Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Promo Strip -->
+  <div class="promo-banner">
+    <div class="container promo-inner">
+      <span>⚡ Flash Mobility Deal: Apply <strong>ROAM10</strong> for 10% OFF or <strong>FIRST20</strong> for 20% OFF your first booking!</span>
+      <span class="promo-pill">24/7 Roadside Assist &bull; Instant Digital Keys</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand" onclick="switchView('browse'); return false;">
+        <span class="brand-mark">RF</span>
+        <div>
+          <strong>RoamFleet</strong>
+          <small>Enterprise Mobility &amp; Fleet Hub</small>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-view="browse" onclick="switchView('browse')">🚘 Browse Fleet</button>
+        <button class="nav-btn" data-view="compare" onclick="switchView('compare')">
+          ⚖️ Compare <span id="compare-badge" class="pill-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="trips" onclick="switchView('trips')">
+          🧭 My Trips <span id="trips-badge" class="pill-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="provider" onclick="switchView('provider')">📊 Provider &amp; Admin</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Switch Light / Dark Mode">🌙</button>
+        <button class="icon-btn" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">
+          🔔 <span id="notif-dot" class="notif-dot">0</span>
+        </button>
+        <button id="auth-btn" class="btn btn-gradient" onclick="openAuthModal()">Sign In / Register</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Drawer -->
+  <aside id="notif-drawer" class="notif-drawer hidden">
+    <div class="notif-header">
+      <h4>🔔 Live Alerts &amp; Dispatch</h4>
+      <button class="text-link" onclick="markAllNotifsRead()">Mark all read</button>
+    </div>
+    <ul id="notif-list" class="notif-list"></ul>
+  </aside>
+
+  <!-- VIEW 1: BROWSE FLEET -->
+  <main id="view-browse" class="view-section active">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">✨ Instant Digital Keys • Zero Hidden Fees • Verified Partners</span>
+          <h1>Every Road, Every Ride—<span class="gradient-text">Ready in 60 Seconds.</span></h1>
+          <p>
+            Reserve city electric scooters, weekend touring bikes, executive sedans, or cargo vans.
+            Compare full specs side-by-side, unlock digital contracts, and track live vehicle readiness.
+          </p>
+
+          <!-- Search & Availability Bar -->
+          <form id="search-form" class="search-bar" onsubmit="handleSearch(event)">
+            <div class="field">
+              <label for="pickup-city">📍 Pickup Hub</label>
+              <select id="pickup-city">
+                <option value="all">All Hubs</option>
+                <option value="Downtown Hub">Downtown Hub</option>
+                <option value="Airport Terminal 2">Airport Terminal 2</option>
+                <option value="North Campus Station">North Campus Station</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pickup-date">📅 Pick-up Date</label>
+              <input type="date" id="pickup-date" required />
+            </div>
+            <div class="field">
+              <label for="return-date">🏁 Return Date</label>
+              <input type="date" id="return-date" required />
+            </div>
+            <button type="submit" class="btn btn-gradient">Check Fleet</button>
+          </form>
+
+          <!-- Trust Highlights -->
+          <div class="hero-stats">
+            <div class="stat-pill"><strong>8+</strong><span>Verified Models</span></div>
+            <div class="stat-pill"><strong>4.9★</strong><span>Customer Rating</span></div>
+            <div class="stat-pill"><strong>100%</strong><span>Insured Trips</span></div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-img-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80"
+              alt="Featured luxury vehicle"
+            />
+            <span class="floating-badge">🔥 Top Rated Fleet Lineup</span>
+          </div>
+          <div class="hero-card-meta">
+            <div>
+              <span class="badge-live">● Live Hub Availability Active</span>
+              <h3>Daily, Weekend &amp; Multi-Day Flexible Passes</h3>
+            </div>
+            <p>Complimentary dual ECE helmets on two-wheelers &bull; Instant printable invoices &bull; Free cancellation 6h prior</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category, Search & Filter Toolbar -->
+    <section class="container toolbar-section">
+      <div class="category-pills" role="tablist">
+        <button class="cat-pill active" data-cat="all" onclick="setCategory('all')">✨ All Vehicles</button>
+        <button class="cat-pill" data-cat="Car" onclick="setCategory('Car')">🚗 Cars</button>
+        <button class="cat-pill" data-cat="Bike" onclick="setCategory('Bike')">🏍️ Motorbikes</button>
+        <button class="cat-pill" data-cat="Scooter" onclick="setCategory('Scooter')">🛵 Scooters</button>
+        <button class="cat-pill" data-cat="Van" onclick="setCategory('Van')">🚐 SUVs &amp; Vans</button>
+        <button class="cat-pill" data-cat="Wishlist" onclick="setCategory('Wishlist')">❤️ Saved (<span id="wish-count">0</span>)</button>
+      </div>
+
+      <div class="filter-controls">
+        <input type="search" id="search-keyword" placeholder="🔍 Search model, brand, or fuel..." oninput="renderFleet()" />
+
+        <select id="filter-transmission" onchange="renderFleet()">
+          <option value="all">Gearbox: Any</option>
+          <option value="Automatic">Automatic</option>
+          <option value="Manual">Manual</option>
+        </select>
+
+        <select id="filter-sort" onchange="renderFleet()">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+
+        <select id="filter-status" onchange="renderFleet()">
+          <option value="all">Status: All</option>
+          <option value="available">Available Now</option>
+        </select>
+
+        <label class="price-slider">
+          Max: <strong>$<span id="price-val">200</span>/d</strong>
+          <input type="range" id="filter-price" min="15" max="200" value="200" oninput="updatePriceLabel(this.value)" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Vehicle Grid -->
+    <section class="container">
+      <div class="section-head">
+        <div>
+          <h2>Explore Our Fleet (<span id="fleet-count">0</span>)</h2>
+          <p id="date-summary" class="muted">Showing rates for a 3-day rental</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="resetFilters()">Reset Filters</button>
+      </div>
+      <div id="fleet-grid" class="fleet-grid"></div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="container steps-banner">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Seamless Digital Workflow</span>
+          <h2>How RoamFleet Works</h2>
+        </div>
+      </div>
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-num">01</span>
+          <h3>Compare &amp; Select</h3>
+          <p>Filter by hub, fuel, or daily rate and compare up to 3 vehicles side by side.</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">02</span>
+          <h3>Instant Digital Checkout</h3>
+          <p>Verify your license ID, pick add-on protection, apply promo codes, and get an instant receipt.</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">03</span>
+          <h3>Track &amp; Ride</h3>
+          <p>Follow live vehicle prep updates, extend your trip with one click, and publish verified reviews.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: COMPARE VEHICLES -->
+  <main id="view-compare" class="view-section">
+    <section class="container page-pad">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Side-by-Side Decision Matrix</span>
+          <h2>Compare Selected Vehicles</h2>
+        </div>
+        <button class="btn btn-outline" onclick="clearCompare()">Clear Selection</button>
+      </div>
+      <div id="compare-container" class="card-panel"></div>
+    </section>
+  </main>
+
+  <!-- VIEW 3: MY TRIPS, TRACKING & REVIEWS -->
+  <main id="view-trips" class="view-section">
+    <section class="container page-pad">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Renter Command Center</span>
+          <h2>Booking History, Live Tracking &amp; Invoices</h2>
+        </div>
+        <button class="btn btn-gradient" onclick="switchView('browse')">+ Book Another Ride</button>
+      </div>
+      <div id="trips-list" class="trips-stack"></div>
+    </section>
+  </main>
+
+  <!-- VIEW 4: PROVIDER & ADMIN DASHBOARD -->
+  <main id="view-provider" class="view-section">
+    <section class="container page-pad">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Fleet Operations &amp; Revenue Control</span>
+          <h2>Provider &amp; Admin Dashboard</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="resetDemoData()">Reset Demo Data</button>
+          <button class="btn btn-gradient" onclick="openAddVehicleModal()">+ Add New Vehicle</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div id="admin-kpis" class="kpi-grid"></div>
+
+      <!-- Admin Sub-Panels -->
+      <div class="admin-grid">
+        <div class="card-panel">
+          <h3>Fleet Inventory &amp; Live Availability</h3>
+          <p class="muted small-mb">Switch operational status, adjust daily rates, or remove retired listings.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Vehicle</th>
+                  <th>Category</th>
+                  <th>Daily Rate</th>
+                  <th>Status</th>
+                  <th>Controls</th>
+                </tr>
+              </thead>
+              <tbody id="admin-fleet-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Customer Requests &amp; Service Log</h3>
+          <div id="provider-requests" class="stack-sm"></div>
+          <hr class="divider" />
+          <h4>Schedule Maintenance</h4>
+          <form class="inline-form" onsubmit="addMaintenanceRecord(event)">
+            <select id="maint-vehicle" required></select>
+            <input type="text" id="maint-note" placeholder="e.g., Synthetic oil &amp; brake check" required />
+            <input type="date" id="maint-date" required />
+            <button type="submit" class="btn btn-gradient">Log</button>
+          </form>
+          <ul id="maint-list" class="maint-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VEHICLE DETAILS MODAL -->
+  <div id="details-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('details-modal')">&times;</button>
+      <div id="details-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- BOOKING & PAYMENT MODAL -->
+  <div id="booking-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('booking-modal')">&times;</button>
+      <div id="booking-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- INVOICE RECEIPT MODAL -->
+  <div id="invoice-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" onclick="closeModal('invoice-modal')">&times;</button>
+      <div id="invoice-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- REVIEW MODAL -->
+  <div id="review-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" onclick="closeModal('review-modal')">&times;</button>
+      <h3>Rate Your Rental Experience</h3>
+      <form id="review-form" onsubmit="submitReview(event)">
+        <input type="hidden" id="review-booking-id" />
+        <label class="form-label">Overall Rating
+          <select id="review-rating">
+            <option value="5">★★★★★ (5.0) — Outstanding</option>
+            <option value="4">★★★★☆ (4.0) — Great ride</option>
+            <option value="3">★★★☆☆ (3.0) — Average</option>
+            <option value="2">★★☆☆☆ (2.0) — Needs improvement</option>
+          </select>
+        </label>
+        <label class="form-label">Your Review
+          <textarea id="review-text" rows="3" placeholder="Share feedback on vehicle condition, pickup speed, and comfort..." required></textarea>
+        </label>
+        <button type="submit" class="btn btn-gradient full-width">Publish Verified Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AUTH / REGISTRATION MODAL -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
+      <h3>Member Registration &amp; Sign In</h3>
+      <p class="muted">Save your driver license &amp; profile for 1-click checkout across all hubs.</p>
+      <form onsubmit="handleAuth(event)">
+        <label class="form-label">Full Name
+          <input type="text" id="user-name" placeholder="Anant Singh" required />
+        </label>
+        <label class="form-label">Email Address
+          <input type="email" id="user-email" placeholder="anant@example.com" required />
+        </label>
+        <label class="form-label">Driver License ID
+          <input type="text" id="user-license" placeholder="DL-09-2026-8841" required />
+        </label>
+        <label class="form-label">Account Role
+          <select id="user-role">
+            <option value="Customer">Customer (Renter)</option>
+            <option value="Provider">Fleet Provider / Admin</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-gradient full-width">Save Profile &amp; Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD VEHICLE MODAL -->
+  <div id="vehicle-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" onclick="closeModal('vehicle-modal')">&times;</button>
+      <h3>Add Vehicle to Fleet</h3>
+      <form onsubmit="handleAddVehicle(event)">
+        <label class="form-label">Vehicle Model Name
+          <input type="text" id="new-v-name" placeholder="e.g., Royal Enfield Hunter 350" required />
+        </label>
+        <div class="two-col">
+          <label class="form-label">Category
+            <select id="new-v-cat">
+              <option value="Car">Car</option>
+              <option value="Bike">Bike</option>
+              <option value="Scooter">Scooter</option>
+              <option value="Van">Van</option>
+            </select>
+          </label>
+          <label class="form-label">Daily Rate ($)
+            <input type="number" id="new-v-price" min="10" max="500" value="48" required />
+          </label>
+        </div>
+        <div class="two-col">
+          <label class="form-label">Transmission
+            <select id="new-v-trans">
+              <option value="Automatic">Automatic</option>
+              <option value="Manual">Manual</option>
+            </select>
+          </label>
+          <label class="form-label">Fuel / Power
+            <select id="new-v-fuel">
+              <option value="Petrol">Petrol</option>
+              <option value="Electric">Electric</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </label>
+        </div>
+        <label class="form-label">Pickup Hub
+          <select id="new-v-hub">
+            <option value="Downtown Hub">Downtown Hub</option>
+            <option value="Airport Terminal 2">Airport Terminal 2</option>
+            <option value="North Campus Station">North Campus Station</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-gradient full-width">Publish Vehicle Listing</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>RoamFleet Mobility Systems</strong>
+        <p class="muted">Cars, Motorbikes, Electric Scooters &amp; Vans &bull; Built with persistent browser storage.</p>
+      </div>
+      <p class="muted">&copy; 2026 RoamFleet. 24/7 Dispatch &amp; Verified Fleet Partners.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
